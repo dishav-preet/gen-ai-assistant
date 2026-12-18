@@ -5,3 +5,4 @@
 {"timestamp": "2026-12-18T19:30:49.114878+00:00", "question": "How many days of paid annual leave do employees get?", "model": "openai/gpt-oss-20b", "prompt_version": "v1", "latency_ms": 3479.74, "num_hits": 1, "top_score": 0.8394, "status": "ok"}
 {"timestamp": "2026-12-18T19:30:49.826570+00:00", "question": "How many sick days are employees entitled to?", "model": "openai/gpt-oss-20b", "prompt_version": "v1", "latency_ms": 710.77, "num_hits": 1, "top_score": 0.7811, "status": "ok"}
 {"timestamp": "2026-12-18T19:30:50.095910+00:00", "question": "How many days per week can employees work remotely?", "model": "openai/gpt-oss-20b", "prompt_version": "v1", "latency_ms": 268.73, "num_hits": 1, "top_score": 0.8158, "status": "ok"}
+{"timestamp": "2026-12-18T19:40:27.175650+00:00", "question": "how many days the employees get off?", "model": "openai/gpt-oss-20b", "prompt_version": "v1", "latency_ms": 1725.63, "num_hits": 1, "top_score": 0.7532, "status": "ok"}
