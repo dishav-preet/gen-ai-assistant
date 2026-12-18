@@ -1,8 +1,15 @@
-﻿"""End-to-end RAG pipeline combining retrieval, grounded prompting, and citations."""
+﻿"""End-to-end RAG pipeline with guardrails, citations, and observability logging."""
 
+import time
 from typing import Any
 
 from app.config import settings
+from app.guardrails.safety import (
+    has_sufficient_relevance,
+    is_prompt_injection,
+    redact_pii,
+)
+from app.observability.logger import log_rag_event
 from app.rag.llm.groq_client import GroqClient, groq_client as default_llm
 from app.rag.retriever import Retriever, retriever as default_retriever
 
@@ -48,22 +55,65 @@ def _format_context(hits: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any
 
 
 class RAGPipeline:
-    """Orchestrates semantic retrieval and grounded LLM answer generation."""
+    """Orchestrates guarded retrieval, LLM generation, and query telemetry."""
 
     def __init__(
         self,
         ret: Retriever | None = None,
         llm: GroqClient | None = None,
+        enable_logging: bool = True,
     ) -> None:
         self.retriever = ret or default_retriever
         self.llm = llm or default_llm
+        self.enable_logging = enable_logging
+
+    def _record(
+        self,
+        question: str,
+        start: float,
+        num_hits: int,
+        top_score: float,
+        status: str,
+    ) -> None:
+        if not self.enable_logging:
+            return
+        latency_ms = (time.perf_counter() - start) * 1000
+        log_rag_event(
+            question=question,
+            model=self.llm.model,
+            prompt_version=settings.prompt_version,
+            latency_ms=latency_ms,
+            num_hits=num_hits,
+            top_score=top_score,
+            status=status,
+        )
 
     def ask(self, question: str, top_k: int | None = None) -> dict[str, Any]:
-        """Retrieve relevant context and generate a cited answer."""
-        hits = self.retriever.retrieve(question, top_k=top_k)
-        if not hits:
+        """Retrieve relevant context and generate a cited, guarded answer."""
+        start = time.perf_counter()
+
+        if is_prompt_injection(question):
+            self._record(question, start, num_hits=0, top_score=0.0, status="blocked")
             return {
-                "answer": "I could not find any relevant documents to answer your question.",
+                "answer": "I cannot process that request because it appears to override system instructions.",
+                "citations": [],
+                "prompt_version": settings.prompt_version,
+                "model": self.llm.model,
+            }
+
+        hits = self.retriever.retrieve(question, top_k=top_k)
+        top_score = max((float(h.get("score", 0.0)) for h in hits), default=0.0)
+
+        if not has_sufficient_relevance(hits):
+            self._record(
+                question,
+                start,
+                num_hits=len(hits),
+                top_score=top_score,
+                status="low_relevance",
+            )
+            return {
+                "answer": "I could not find relevant enough information in your documents to answer that question.",
                 "citations": [],
                 "prompt_version": settings.prompt_version,
                 "model": self.llm.model,
@@ -75,10 +125,19 @@ class RAGPipeline:
             f"Question: {question}\n\n"
             "Answer with inline citations like [1]:"
         )
-        answer = self.llm.generate(system_prompt=SYSTEM_PROMPT, user_prompt=user_prompt)
+        raw_answer = self.llm.generate(system_prompt=SYSTEM_PROMPT, user_prompt=user_prompt)
+        safe_answer = redact_pii(raw_answer)
+
+        self._record(
+            question,
+            start,
+            num_hits=len(hits),
+            top_score=top_score,
+            status="ok",
+        )
 
         return {
-            "answer": answer,
+            "answer": safe_answer,
             "citations": citations,
             "prompt_version": settings.prompt_version,
             "model": self.llm.model,

@@ -1,10 +1,1 @@
-﻿Company Leave and Remote Work Policy
-
-1. Paid Annual Leave
-All full-time employees receive 20 days of paid annual leave per calendar year. Unused leave up to 5 days may be carried over into the next year.
-
-2. Sick Leave
-Employees are entitled to 12 days of paid sick leave annually. A medical certificate is required for absences exceeding 3 consecutive working days.
-
-3. Remote Work
-Employees may work remotely up to 2 days per week with manager approval. Core collaboration hours are 10:00 AM to 4:00 PM local time.
+Employees get 20 days of paid annual leave. Carryover is capped at 5 days.
