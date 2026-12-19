@@ -1,4 +1,4 @@
-﻿"""Unit tests for guardrails and structured RAG event logging."""
+"""Unit tests for guardrails and structured RAG event logging."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-﻿"""Structured JSONL observability logger for RAG queries."""
+"""Structured JSONL observability logger for RAG queries."""
 
 from datetime import datetime, timezone
 import json

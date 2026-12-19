@@ -1,4 +1,4 @@
-﻿"""Text cleaning utilities applied before chunking."""
+"""Text cleaning utilities applied before chunking."""
 
 import re
 

@@ -1,4 +1,4 @@
-﻿"""Persistent ChromaDB vector store wrapper."""
+"""Persistent ChromaDB vector store wrapper."""
 
 from pathlib import Path
 from typing import Any

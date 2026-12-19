@@ -1,4 +1,4 @@
-﻿"""Lightweight input/output guardrails for the RAG pipeline."""
+"""Lightweight input/output guardrails for the RAG pipeline."""
 
 import re
 

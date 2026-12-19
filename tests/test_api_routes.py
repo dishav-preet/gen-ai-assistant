@@ -1,4 +1,4 @@
-﻿"""Integration tests for document management and chat API routes."""
+"""Integration tests for document management and chat API routes."""
 
 from pathlib import Path
 from typing import Any

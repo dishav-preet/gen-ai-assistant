@@ -1,4 +1,4 @@
-﻿"""Document ingestion and management endpoints."""
+"""Document ingestion and management endpoints."""
 
 from pathlib import Path
 import tempfile

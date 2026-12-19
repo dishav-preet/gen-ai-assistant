@@ -1,4 +1,4 @@
-﻿"""End-to-end RAG pipeline with guardrails, citations, and observability logging."""
+"""End-to-end RAG pipeline with guardrails, citations, and observability logging."""
 
 import time
 from typing import Any

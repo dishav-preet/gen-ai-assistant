@@ -1,4 +1,4 @@
-﻿"""Integration test for embedding and persistent ChromaDB storage."""
+"""Integration test for embedding and persistent ChromaDB storage."""
 
 from pathlib import Path
 

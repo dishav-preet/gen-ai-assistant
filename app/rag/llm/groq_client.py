@@ -1,4 +1,4 @@
-﻿"""Groq LLM client wrapper."""
+"""Groq LLM client wrapper."""
 
 from groq import Groq
 

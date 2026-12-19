@@ -1,4 +1,4 @@
-﻿"""Semantic retriever over the ChromaDB vector store."""
+"""Semantic retriever over the ChromaDB vector store."""
 
 from typing import Any
 

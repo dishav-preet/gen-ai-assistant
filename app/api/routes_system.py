@@ -1,4 +1,4 @@
-﻿"""System endpoints for health checks, service status, and metrics."""
+"""System endpoints for health checks, service status, and metrics."""
 
 import json
 import math

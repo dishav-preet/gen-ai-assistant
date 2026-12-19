@@ -1,4 +1,4 @@
-﻿"""Chat endpoint powered by the RAG pipeline."""
+"""Chat endpoint powered by the RAG pipeline."""
 
 from typing import Any
 

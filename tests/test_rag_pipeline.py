@@ -1,4 +1,4 @@
-﻿"""Unit tests for the RAG pipeline and citation formatting."""
+"""Unit tests for the RAG pipeline and citation formatting."""
 
 from typing import Any
 

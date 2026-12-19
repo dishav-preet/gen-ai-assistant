@@ -1,4 +1,4 @@
-﻿"""Document loaders for unstructured (PDF, DOCX, TXT) and structured (CSV, XLSX, JSON) files."""
+"""Document loaders for unstructured (PDF, DOCX, TXT) and structured (CSV, XLSX, JSON) files."""
 
 from dataclasses import dataclass, field
 import json

@@ -1,4 +1,4 @@
-﻿"""Unit tests for text cleaner and recursive character chunker."""
+"""Unit tests for text cleaner and recursive character chunker."""
 
 from app.ingestion.chunker import chunk_documents
 from app.ingestion.cleaner import clean_text

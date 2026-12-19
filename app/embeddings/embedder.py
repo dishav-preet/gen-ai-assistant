@@ -1,4 +1,4 @@
-﻿"""Embedding model wrapper using sentence-transformers."""
+"""Embedding model wrapper using sentence-transformers."""
 
 from sentence_transformers import SentenceTransformer
 

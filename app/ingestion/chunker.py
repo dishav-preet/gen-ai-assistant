@@ -1,4 +1,4 @@
-﻿"""Recursive character text chunker with overlap and source metadata."""
+"""Recursive character text chunker with overlap and source metadata."""
 
 from dataclasses import dataclass, field
 from pydoc import doc

@@ -1,4 +1,4 @@
-﻿"""Streamlit frontend for the Enterprise GenAI Knowledge Assistant."""
+"""Streamlit frontend for the Enterprise GenAI Knowledge Assistant."""
 
 import os
 import requests

@@ -1,4 +1,4 @@
-﻿"""Unit tests for all document loaders."""
+"""Unit tests for all document loaders."""
 
 import json
 from pathlib import Path
