@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from groq import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 
@@ -19,10 +19,15 @@ class ChatRequest(BaseModel):
 
 
 @router.post("")
-def chat(request: ChatRequest) -> dict[str, Any]:
+def chat(request: ChatRequest, http_request: Request) -> dict[str, Any]:
     """Answer a user question using retrieved documents and Groq LLM."""
     try:
-        return rag_pipeline.ask(question=request.question, top_k=request.top_k)
+        request_id = getattr(http_request.state, "request_id", None)
+        return rag_pipeline.ask(
+            question=request.question,
+            top_k=request.top_k,
+            request_id=request_id,
+        )
     except ValueError as exc:
         raise HTTPException(
             status_code=500,
