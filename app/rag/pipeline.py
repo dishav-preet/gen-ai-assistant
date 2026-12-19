@@ -8,6 +8,7 @@ from app.guardrails.safety import (
     has_sufficient_relevance,
     is_prompt_injection,
     redact_pii,
+    validate_citations,
 )
 from app.observability.logger import log_rag_event
 from app.rag.llm.groq_client import GroqClient, groq_client as default_llm
@@ -68,6 +69,8 @@ class RAGPipeline:
         num_hits: int,
         top_score: float,
         status: str,
+        retrieve_ms: float = 0.0,
+        generate_ms: float = 0.0,
     ) -> None:
         if not self.enable_logging:
             return
@@ -80,6 +83,8 @@ class RAGPipeline:
             num_hits=num_hits,
             top_score=top_score,
             status=status,
+            retrieve_ms=retrieve_ms,
+            generate_ms=generate_ms,
         )
 
     def ask(self, question: str, top_k: int | None = None) -> dict[str, Any]:
@@ -95,7 +100,9 @@ class RAGPipeline:
                 "model": self.llm.model,
             }
 
+        t_ret = time.perf_counter()
         hits = self.retriever.retrieve(question, top_k=top_k)
+        retrieve_ms = (time.perf_counter() - t_ret) * 1000
         top_score = max((float(h.get("score", 0.0)) for h in hits), default=0.0)
 
         if not has_sufficient_relevance(hits):
@@ -105,6 +112,7 @@ class RAGPipeline:
                 num_hits=len(hits),
                 top_score=top_score,
                 status="low_relevance",
+                retrieve_ms=retrieve_ms,
             )
             return {
                 "answer": "I could not find relevant enough information in your documents to answer that question.",
@@ -119,9 +127,12 @@ class RAGPipeline:
             f"Question: {question}\n\n"
             "Answer with inline citations like [1]:"
         )
+        t_gen = time.perf_counter()
         system_prompt = get_system_prompt(settings.prompt_version)
         raw_answer = self.llm.generate(system_prompt=system_prompt, user_prompt=user_prompt)
+        generate_ms = (time.perf_counter() - t_gen) * 1000
         safe_answer = redact_pii(raw_answer)
+        safe_answer, _invalid_cites = validate_citations(safe_answer, len(citations))
 
         self._record(
             question,
@@ -129,6 +140,8 @@ class RAGPipeline:
             num_hits=len(hits),
             top_score=top_score,
             status="ok",
+            retrieve_ms=retrieve_ms,
+            generate_ms=generate_ms,
         )
 
         return {

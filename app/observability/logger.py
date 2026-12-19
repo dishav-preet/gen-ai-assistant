@@ -18,6 +18,8 @@ def log_rag_event(
     num_hits: int,
     top_score: float,
     status: str = "ok",
+    retrieve_ms: float = 0.0,
+    generate_ms: float = 0.0,
     log_path: Path | None = None,
 ) -> dict[str, Any]:
     """Append a structured RAG telemetry event as a single JSON line."""
@@ -29,6 +31,8 @@ def log_rag_event(
         "question": redact_pii(question),
         "model": model,
         "prompt_version": prompt_version,
+        "retrieve_ms": round(retrieve_ms, 1),
+        "generate_ms": round(generate_ms, 1),
         "latency_ms": round(latency_ms, 2),
         "num_hits": num_hits,
         "top_score": round(top_score, 4),
