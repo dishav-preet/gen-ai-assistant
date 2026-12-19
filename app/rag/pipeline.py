@@ -151,6 +151,7 @@ class RAGPipeline:
         generate_ms = (time.perf_counter() - t_gen) * 1000
 
         redacted = redact_pii(raw_answer)
+        redacted = re.sub(r"【(\d+)】", r"[\1]", redacted)
         safe_answer, invalid_cites = validate_citations(redacted, len(citations))
 
         # Return only the sources the answer actually cites.
