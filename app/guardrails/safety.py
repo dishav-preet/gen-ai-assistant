@@ -11,7 +11,9 @@ _INJECTION_PATTERNS = [
 ]
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_PHONE_RE = re.compile(r"\b(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{3}\)?[\s-]?)\d{3}[\s-]?\d{4}\b")
+_PHONE_RE = re.compile(
+    r"(?:\+\d{1,3}[\s-]?(?:\(\d{3}\)|\d{3})[\s-]?\d{3}[\s-]?\d{4}\b|\(\d{3}\)[\s-]?\d{3}[\s-]?\d{4}\b|\b\d{3}-\d{3}-\d{4}\b)"
+)
 
 
 def is_prompt_injection(text: str) -> bool:
