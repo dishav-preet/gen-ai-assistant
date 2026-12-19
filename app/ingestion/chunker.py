@@ -1,6 +1,8 @@
 ﻿"""Recursive character text chunker with overlap and source metadata."""
 
 from dataclasses import dataclass, field
+from pydoc import doc
+from pydoc import doc
 from typing import Any
 
 from app.config import settings
@@ -74,10 +76,12 @@ def chunk_documents(
 
         pieces = _split_text(cleaned, chunk_size=size, chunk_overlap=overlap)
         source = str(doc.metadata.get("source", "unknown"))
+        sheet = doc.metadata.get("sheet")
         location = doc.metadata.get("page") or doc.metadata.get("row") or 0
+        sheet_part = f"_{sheet}" if sheet else ""
 
         for idx, piece in enumerate(pieces):
-            chunk_id = f"{source}_loc{location}_c{idx}"
+            chunk_id = f"{source}{sheet_part}_loc{location}_c{idx}"
             meta = dict(doc.metadata)
             meta["chunk_id"] = chunk_id
             meta["chunk_index"] = idx
