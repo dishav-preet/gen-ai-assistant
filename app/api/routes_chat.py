@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from groq import APIConnectionError, APIError, APITimeoutError, RateLimitError
 from pydantic import BaseModel, Field
 
 from app.rag.pipeline import rag_pipeline
@@ -23,4 +24,22 @@ def chat(request: ChatRequest) -> dict[str, Any]:
     try:
         return rag_pipeline.ask(question=request.question, top_k=request.top_k)
     except ValueError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=500,
+            detail=f"Configuration error: {exc}",
+        ) from exc
+    except RateLimitError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="The LLM provider is currently rate-limited. Please retry shortly.",
+        ) from exc
+    except (APITimeoutError, APIConnectionError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not reach the LLM provider. Please try again in a moment.",
+        ) from exc
+    except APIError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="The LLM provider returned an unexpected error. Please try again later.",
+        ) from exc
