@@ -45,7 +45,12 @@ def test_chat_endpoint_returns_answer_and_citations(monkeypatch: Any) -> None:
     """Verify /chat returns the structured RAG response."""
 
     class _FakePipeline:
-        def ask(self, question: str, top_k: int | None = None) -> dict[str, Any]:
+        def ask(
+            self,
+            question: str,
+            top_k: int | None = None,
+            request_id: str | None = None,
+        ) -> dict[str, Any]:
             return {
                 "answer": "Employees get 15 sick days [1].",
                 "citations": [{"id": 1, "source": "sick_leave.txt", "location": "page=1"}],

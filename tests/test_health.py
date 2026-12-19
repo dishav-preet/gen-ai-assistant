@@ -14,4 +14,4 @@ def test_health_check_returns_ok() -> None:
     data = response.json()
     assert data["status"] == "ok"
     assert "app_name" in data
-    assert "llm_provider" in data
+    assert "model" in data
