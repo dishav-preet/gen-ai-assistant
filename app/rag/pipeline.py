@@ -12,14 +12,8 @@ from app.guardrails.safety import (
 from app.observability.logger import log_rag_event
 from app.rag.llm.groq_client import GroqClient, groq_client as default_llm
 from app.rag.retriever import Retriever, retriever as default_retriever
+from app.rag.prompts import get_system_prompt
 
-SYSTEM_PROMPT = (
-    "You are an Enterprise GenAI Knowledge Assistant. "
-    "Answer the user's question using ONLY the provided context snippets. "
-    "Cite supporting snippets inline using their bracketed number, like [1] or [2]. "
-    "If the context does not contain the answer, clearly say you do not have enough "
-    "information in the provided documents—do not make up facts."
-)
 
 
 def _format_context(hits: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
@@ -125,7 +119,8 @@ class RAGPipeline:
             f"Question: {question}\n\n"
             "Answer with inline citations like [1]:"
         )
-        raw_answer = self.llm.generate(system_prompt=SYSTEM_PROMPT, user_prompt=user_prompt)
+        system_prompt = get_system_prompt(settings.prompt_version)
+        raw_answer = self.llm.generate(system_prompt=system_prompt, user_prompt=user_prompt)
         safe_answer = redact_pii(raw_answer)
 
         self._record(
