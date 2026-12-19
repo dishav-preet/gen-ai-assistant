@@ -32,3 +32,35 @@ def has_sufficient_relevance(hits: list[dict], min_score: float = 0.25) -> bool:
         return False
     best_score = max(float(h.get("score", 0.0)) for h in hits)
     return best_score >= min_score
+
+_CITATION_RE = re.compile(r"\[(\d+)\]")
+
+
+def validate_citations(answer: str, num_citations: int) -> tuple[str, list[int]]:
+    """Verify inline [n] citations exist in 1..num_citations.
+
+    Returns (validated_answer, invalid_citation_numbers).
+    """
+    found = [int(n) for n in _CITATION_RE.findall(answer)]
+    invalid = sorted({n for n in found if n < 1 or n > num_citations})
+
+    # Strip invalid citation tags so users never see broken [n] references
+    cleaned = answer
+    for bad in invalid:
+        cleaned = re.sub(rf"\s*\[{bad}\]", "", cleaned)
+
+    # If no valid citations remain and it isn't a refusal, add a grounding warning
+    has_valid = any(1 <= n <= num_citations for n in found)
+    lower = cleaned.lower()
+    is_refusal = (
+        "do not have enough information" in lower
+        or "cannot find" in lower
+        or "not enough information" in lower
+    )
+    if num_citations == 0 or (not has_valid and not is_refusal):
+        cleaned = (
+            f"{cleaned.strip()}\n\n"
+            "*(Note: This response could not be verified against inline source citations.)*"
+        )
+
+    return cleaned, invalid
