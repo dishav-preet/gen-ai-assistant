@@ -6,3 +6,4 @@ data/chroma/
 *.db
 .pytest_cache/
 data/logs/
+.pytest_tmp/
